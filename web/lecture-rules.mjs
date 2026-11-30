@@ -13,7 +13,7 @@ export function lectureSummary(studentId,data,asOf=lectureAsOf(data)){
     const closesAt=Date.parse(exam?.closes_at),closed=Number.isFinite(closesAt)&&asOf>=closesAt;
     // A malformed stored grade is an exception for review, never an absent exam.
     const status=submission?(validScore(submission.score)?'submitted':'invalid'):closed?'missed':!Number.isFinite(closesAt)?'unscheduled':'pending';
-    return {id,exam,submission,required,status,score:status==='submitted'?submission.score:status==='missed'?0:null};
+    return {id,exam,submission,required,status,score:status==='submitted'?submission.score:status==='missed'?45:null};
   });
   const required=entries.filter(e=>e.required),counted=required.filter(e=>e.score!==null);
   const pending=required.filter(e=>e.score===null),missed=required.filter(e=>e.status==='missed');
@@ -23,4 +23,4 @@ export function lectureSummary(studentId,data,asOf=lectureAsOf(data)){
     currentAverage,total:required.length&&!pending.length?currentAverage:null,asOf};
 }
 export function lectureText(summary){return summary.total!==null?summary.total.toFixed(2):summary.expected?'待結算':'未設定應考名單';}
-export function lectureProgress(summary){return summary.expected?`已計 ${summary.counted}／${summary.expected} 場${summary.missed?` · 未交卷計 0 分 ${summary.missed} 場`:''}`:'請確認應考名單';}
+export function lectureProgress(summary){return summary.expected?`已計 ${summary.counted}／${summary.expected} 場${summary.missed?` · 未交卷計 45 分 ${summary.missed} 場`:''}`:'請確認應考名單';}

@@ -2,9 +2,9 @@ import {createMailUI} from './mail-ui.mjs';
 import {createBatchUI} from './batch-ui.mjs';
 import {createContactUI} from './contact-ui.mjs';
 import {createReminderUI} from './simple-reminder-ui.mjs';
-import {lectureSummary,lectureText,lectureProgress} from './lecture-rules.mjs';
-import {createStudentEditor} from './student-editor.mjs';
-import {createOsceUI} from './osce-ui.mjs';
+import {lectureSummary,lectureText,lectureProgress} from './lecture-rules.mjs?v=20261130-absence45';
+import {createStudentEditor} from './student-editor.mjs?v=20261130-absence45';
+import {createOsceUI} from './osce-ui.mjs?v=20261130-absence45';
 const $=id=>document.getElementById(id),esc=value=>String(value??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const config=window.PORTAL_CONFIG;
 const state={token:'',expiresAt:0,rows:[],exams:[],submissions:[],rosters:[],osce:[],tab:'grades',query:'',batch:'',month:'',status:'',editing:null,saving:false,dirty:false,examId:'',quiz:null,quizRows:[]};
@@ -37,8 +37,8 @@ function renderContent(){if(state.tab==='grades')return studentEditor.render();c
 function renderStudents(rows){osceUI.render(rows);}
 function studentDetail(id){
  const student=state.rows.find(r=>r.studentId===id),summary=lectureSummary(id,state);
- const statusText={submitted:'已交卷',missed:'已截止未交卷 · 計 0 分',pending:'未截止 · 待測驗',unscheduled:'未排截止時間 · 待測驗',invalid:'分數異常 · 請核對'};
- $('student-detail').innerHTML=`<span class="eyebrow">CORE LECTURES</span><h2>${esc(student.name)} · 講堂成績</h2><p>${esc(id)} · ${esc(student.group)}</p><div class="lecture-summary"><div><h3>核心講堂總成績：<span data-lecture-total>${lectureText(summary)}</span></h3><p>${lectureProgress(summary)}</p>${summary.total===null&&summary.currentAverage!==null?`<p>目前平均：${summary.currentAverage.toFixed(2)} 分（尚有 ${summary.pending} 場待計分）</p>`:''}</div></div><div class="table-wrap"><table><thead><tr><th>課程</th><th>筆試分數</th><th>計分狀態</th></tr></thead><tbody>${summary.entries.map(e=>`<tr><td><b>${esc(e.exam?.title||e.id)}</b><small>截止：${esc(taipei(e.exam?.closes_at))}</small>${!e.required?'<small class="amber">未列應考名單，不計入總成績</small>':''}</td><td>${e.score===null?'—':esc(e.score)+' 分'}</td><td>${statusText[e.status]}${e.submission&&!e.submission.survey_complete?'<small>問卷尚未完成；筆試分數仍計入</small>':''}</td></tr>`).join('')}</tbody></table></div>${!summary.entries.length?'<p>目前沒有此學號的應考名單或交卷紀錄。</p>':''}<p class="hint">依應考名單計算各堂筆試的算術平均。已截止未交卷計 0 分，未截止不先計零；全部應考場次可計分後顯示總成績。實習月份篩選不改變講堂計分範圍。${state.sourceUpdatedAt?'資料更新：'+esc(taipei(state.sourceUpdatedAt))+'；可重新載入取得最新交卷。':''}</p>`;
+ const statusText={submitted:'已交卷',missed:'已截止未交卷 · 計 45 分',pending:'未截止 · 待測驗',unscheduled:'未排截止時間 · 待測驗',invalid:'分數異常 · 請核對'};
+ $('student-detail').innerHTML=`<span class="eyebrow">CORE LECTURES</span><h2>${esc(student.name)} · 講堂成績</h2><p>${esc(id)} · ${esc(student.group)}</p><div class="lecture-summary"><div><h3>核心講堂總成績：<span data-lecture-total>${lectureText(summary)}</span></h3><p>${lectureProgress(summary)}</p>${summary.total===null&&summary.currentAverage!==null?`<p>目前平均：${summary.currentAverage.toFixed(2)} 分（尚有 ${summary.pending} 場待計分）</p>`:''}</div></div><div class="table-wrap"><table><thead><tr><th>課程</th><th>筆試分數</th><th>計分狀態</th></tr></thead><tbody>${summary.entries.map(e=>`<tr><td><b>${esc(e.exam?.title||e.id)}</b><small>截止：${esc(taipei(e.exam?.closes_at))}</small>${!e.required?'<small class="amber">未列應考名單，不計入總成績</small>':''}</td><td>${e.score===null?'—':esc(e.score)+' 分'}</td><td>${statusText[e.status]}${e.submission&&!e.submission.survey_complete?'<small>問卷尚未完成；筆試分數仍計入</small>':''}</td></tr>`).join('')}</tbody></table></div>${!summary.entries.length?'<p>目前沒有此學號的應考名單或交卷紀錄。</p>':''}<p class="hint">依應考名單計算各堂筆試的算術平均。已截止未交卷計 45 分，未截止不先計零；全部應考場次可計分後顯示總成績。實習月份篩選不改變講堂計分範圍。${state.sourceUpdatedAt?'資料更新：'+esc(taipei(state.sourceUpdatedAt))+'；可重新載入取得最新交卷。':''}</p>`;
  $('student-dialog').showModal();
 }
 function openGrade(id){const r=state.rows.find(r=>r.id===id);state.editing=r;state.dirty=false;$('grade-heading').innerHTML=`<span class="eyebrow">Course ${r.course} · ${esc(r.start)} ～ ${esc(r.end)}</span><h2>${esc(r.name)} · ${esc(r.unit)}</h2><p>原選老師：<b>${esc(r.selectedTeacher||'未指定／單位安排')}</b>（保留不變）</p>${r.selectionChanged?'<p class="error">選科已變更，請重新核對本次安排。</p>':''}`;$('pairing').value=r.record?.pairing_status??'unchecked';$('actual-teacher').value=r.record?.actual_teacher??'';$('score').value=r.record?.score??'';$('grade-note').value=r.record?.note??'';$('grade-message').textContent='';$('history').innerHTML='';syncGrade();$('grade-dialog').showModal();}

@@ -1,4 +1,4 @@
-import {lectureSummary,lectureText,lectureProgress} from './lecture-rules.mjs';
+import {lectureSummary,lectureText,lectureProgress} from './lecture-rules.mjs?v=20261130-absence45';
 import {studentCohorts,gradeTotals} from './score-rules.mjs';
 export function createOsceUI({state,api,esc,$,taipei,download,studentDetail}) {
   let editing=null,dirty=false,saving=false;
